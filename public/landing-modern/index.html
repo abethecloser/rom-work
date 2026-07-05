@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Quest HQ Command Center — a private operations cockpit for the whole roofing operation: CRM, job files, forms, client portals, tasks, estimates, and proposals." />
+  <title>Quest HQ — Command Center</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Interactive WebGL backdrop -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <!-- Warm ambient glows -->
+  <div class="aurora" aria-hidden="true">
+    <span class="aurora-blob blob-1"></span>
+    <span class="aurora-blob blob-2"></span>
+    <span class="aurora-blob blob-3"></span>
+  </div>
+  <!-- Cursor glow -->
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+  <div class="page-shell">
+    <!-- ============ TOPBAR ============ -->
+    <header class="topbar" id="topbar">
+      <a class="brand" href="#top" aria-label="Quest HQ home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#0e0f12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 11.5 12 4l9 7.5" />
+            <path d="M5 10v9h14v-9" />
+            <path d="M10 19v-5h4v5" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">QUEST HQ</span>
+          <span class="brand-tag">COMMAND CENTER</span>
+        </span>
+      </a>
+
+      <nav class="topnav" aria-label="Primary">
+        <a href="#modules">Quest CRM</a>
+        <a href="#modules">Files</a>
+        <a href="#modules">Forms</a>
+        <a href="#modules">Client Portal</a>
+        <a href="#why-quest-hq">Access</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a class="pill-btn" href="#" data-quest-auth="signin">
+          <span>Open workspace</span>
+          <i data-lucide="arrow-up-right"></i>
+        </a>
+        <button class="ghost-btn" data-quest-auth="signin">
+          <i data-lucide="lock-keyhole"></i>
+          <span>Business login</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- ============ HERO ============ -->
+      <section class="hero-section" id="hero">
+        <div class="hero-copy reveal">
+          <span class="eyebrow">
+            <i data-lucide="shield-check"></i>
+            Private operations cockpit
+          </span>
+          <h1 class="hero-title">
+            Quest HQ Command Center for the
+            <span class="accent-text">whole roofing operation</span>
+          </h1>
+          <p class="hero-sub">
+            Run Quest CRM, job files, forms, client portals, tasks, estimates,
+            proposals, and team work from one controlled workspace built for
+            daily production use.
+          </p>
+
+          <div class="hero-actions">
+            <a class="primary-btn" href="#" data-quest-auth="register">
+              <span>Start workspace</span>
+              <i data-lucide="arrow-right"></i>
+            </a>
+            <a class="secondary-btn" href="#" data-quest-auth="invite">
+              <i data-lucide="mail-plus"></i>
+              <span>Join by invite</span>
+            </a>
+          </div>
+
+          <ul class="status-row">
+            <li><i data-lucide="check-circle-2"></i>Quest CRM ready</li>
+            <li><i data-lucide="check-circle-2"></i>Files &amp; forms wired</li>
+            <li><i data-lucide="check-circle-2"></i>Client portals secured</li>
+          </ul>
+
+          <p class="hero-note">
+            <i data-lucide="database"></i>
+            Built for internal launch with real Supabase-backed workflows.
+          </p>
+        </div>
+
+        <!-- 3D interactive dashboard cockpit -->
+        <div class="hero-visual" id="cockpit">
+          <div class="dash" id="dashCard" data-tilt data-tilt-max="8" data-tilt-glare data-tilt-max-glare="0.18" data-tilt-perspective="1500" data-tilt-scale="1.01">
+            <div class="dash-bar">
+              <span class="dots"><i></i><i></i><i></i></span>
+              <span class="dash-head">Overview</span>
+              <span class="dash-live"><span class="live-dot"></span>Live</span>
+            </div>
+
+            <!-- KPI row -->
+            <div class="kpi-row" data-tilt-layer style="--depth: 50px;">
+              <div class="kpi">
+                <span class="kpi-label">Jobs in Progress</span>
+                <b class="kpi-num" data-count="28">0</b>
+                <span class="kpi-delta up"><i data-lucide="trending-up"></i>12%</span>
+              </div>
+              <div class="kpi">
+                <span class="kpi-label">Tasks Due</span>
+                <b class="kpi-num" data-count="14">0</b>
+              </div>
+              <div class="kpi">
+                <span class="kpi-label">Open Estimates</span>
+                <b class="kpi-num" data-count="9">0</b>
+              </div>
+              <div class="kpi">
+                <span class="kpi-label">Unread</span>
+                <b class="kpi-num" data-count="7">0</b>
+              </div>
+            </div>
+
+            <div class="dash-grid" data-tilt-layer style="--depth: 30px;">
+              <!-- Pipeline -->
+              <div class="dash-panel">
+                <div class="panel-head"><span>Pipeline</span><i data-lucide="git-branch"></i></div>
+                <div class="pipeline">
+                  <div class="stage"><span class="stage-name">Lead</span><span class="stage-bar"><i style="--w:100%"></i></span><b>23</b></div>
+                  <div class="stage"><span class="stage-name">Qualified</span><span class="stage-bar"><i style="--w:66%"></i></span><b>15</b></div>
+                  <div class="stage"><span class="stage-name">Proposal</span><span class="stage-bar"><i style="--w:36%"></i></span><b>8</b></div>
+                  <div class="stage"><span class="stage-name">Won</span><span class="stage-bar won"><i style="--w:26%"></i></span><b>6</b></div>
+                </div>
+              </div>
+
+              <!-- Tasks -->
+              <div class="dash-panel">
+                <div class="panel-head"><span>Tasks</span><i data-lucide="list-checks"></i></div>
+                <ul class="tasklist">
+                  <li><span>Roof inspection</span><em class="tag high">High</em></li>
+                  <li><span>Permit application</span><em class="tag med">Medium</em></li>
+                  <li><span>Material delivery</span><em class="tag low">Low</em></li>
+                  <li><span>Client follow up</span><em class="tag med">Medium</em></li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Finance -->
+            <div class="finance" data-tilt-layer style="--depth: 20px;">
+              <div class="fin-block">
+                <span class="kpi-label">Total Revenue</span>
+                <b class="fin-num">$<span data-count="125430" data-comma="1">0</span></b>
+                <span class="kpi-delta up"><i data-lucide="trending-up"></i>8.4%</span>
+              </div>
+              <div class="fin-block">
+                <span class="kpi-label">Outstanding</span>
+                <b class="fin-num muted">$<span data-count="32210" data-comma="1">0</span></b>
+              </div>
+              <div class="mini-bars" aria-hidden="true">
+                <span style="--h:45%"></span><span style="--h:70%"></span><span style="--h:55%"></span>
+                <span style="--h:85%"></span><span style="--h:62%"></span><span style="--h:95%"></span><span style="--h:74%"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating chips -->
+          <div class="floating-system" aria-hidden="true">
+            <span class="float-node" style="--i:0"><i data-lucide="users-round"></i>CRM</span>
+            <span class="float-node" style="--i:1"><i data-lucide="briefcase"></i>Jobs</span>
+            <span class="float-node" style="--i:2"><i data-lucide="clipboard-list"></i>Forms</span>
+            <span class="float-node" style="--i:3"><i data-lucide="layout-panel-left"></i>Portal</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ STATS STRIP ============ -->
+      <section class="stats-strip reveal" aria-label="Key metrics">
+        <div class="stat">
+          <b class="stat-num" data-count="6">0</b>
+          <span class="stat-label">Wired modules</span>
+        </div>
+        <div class="stat">
+          <b class="stat-num" data-count="99" data-suffix=".9%">0</b>
+          <span class="stat-label">Access uptime</span>
+        </div>
+        <div class="stat">
+          <b class="stat-num" data-count="1" data-prefix="1 ">0</b>
+          <span class="stat-label">Controlled workspace</span>
+        </div>
+        <div class="stat">
+          <b class="stat-num" data-count="24" data-suffix="/7">0</b>
+          <span class="stat-label">Production ready</span>
+        </div>
+      </section>
+
+      <!-- ============ WHY QUEST HQ ============ -->
+      <section class="features-section" id="why-quest-hq">
+        <div class="section-head reveal">
+          <p class="eyebrow"><i data-lucide="radar"></i>Why Quest HQ</p>
+          <h2>One controlled operating system — <span class="accent-text">not more disconnected tools.</span></h2>
+          <p class="section-sub">Built for roofing teams that need operational speed without the tab-sprawl of a dozen half-connected apps.</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card reveal" data-tilt data-tilt-max="6" data-tilt-glare data-tilt-max-glare="0.1">
+            <span class="feature-icon"><i data-lucide="shield-check"></i></span>
+            <h3>Private by default</h3>
+            <p>Company data stays scoped to the workspace with role controls and storage policies working quietly behind the scenes.</p>
+            <span class="feature-line"></span>
+          </article>
+          <article class="feature-card reveal" data-tilt data-tilt-max="6" data-tilt-glare data-tilt-max-glare="0.1">
+            <span class="feature-icon"><i data-lucide="zap"></i></span>
+            <h3>Launch-ready modules</h3>
+            <p>Keep the first shift focused on the modules that are actually wired and useful today — nothing half-built in the way.</p>
+            <span class="feature-line"></span>
+          </article>
+          <article class="feature-card reveal" data-tilt data-tilt-max="6" data-tilt-glare data-tilt-max-glare="0.1">
+            <span class="feature-icon"><i data-lucide="radar"></i></span>
+            <h3>Command center view</h3>
+            <p>Monitor sales, jobs, forms, portals, and access control from one polished operational hub built for daily production.</p>
+            <span class="feature-line"></span>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ MODULES ============ -->
+      <section class="module-section" id="modules">
+        <div class="section-head reveal">
+          <p class="eyebrow"><i data-lucide="layers"></i>The stack</p>
+          <h2>Modules that are <span class="accent-text">live on day one</span></h2>
+        </div>
+
+        <div class="module-grid">
+          <article class="module-card reveal" data-tilt data-tilt-max="8" data-tilt-glare data-tilt-max-glare="0.14">
+            <div class="module-icon"><i data-lucide="users-round"></i></div>
+            <h4>Quest CRM</h4>
+            <p>Contacts, quotes, jobs, and quick actions in a single sales flow.</p>
+            <span class="module-arrow"><i data-lucide="arrow-up-right"></i></span>
+          </article>
+          <article class="module-card reveal" data-tilt data-tilt-max="8" data-tilt-glare data-tilt-max-glare="0.14">
+            <div class="module-icon"><i data-lucide="folder-lock"></i></div>
+            <h4>Files</h4>
+            <p>Storage upload, signed download, and job record attachments.</p>
+            <span class="module-arrow"><i data-lucide="arrow-up-right"></i></span>
+          </article>
+          <article class="module-card reveal" data-tilt data-tilt-max="8" data-tilt-glare data-tilt-max-glare="0.14">
+            <div class="module-icon"><i data-lucide="clipboard-list"></i></div>
+            <h4>Forms</h4>
+            <p>Shared form builder, response capture, and internal job input workflows.</p>
+            <span class="module-arrow"><i data-lucide="arrow-up-right"></i></span>
+          </article>
+          <article class="module-card reveal" data-tilt data-tilt-max="8" data-tilt-glare data-tilt-max-glare="0.14">
+            <div class="module-icon"><i data-lucide="layout-panel-left"></i></div>
+            <h4>Client Portal</h4>
+            <p>Plan links, PDF viewing, comments, and secure review for customers.</p>
+            <span class="module-arrow"><i data-lucide="arrow-up-right"></i></span>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ CTA ============ -->
+      <section class="cta-section reveal">
+        <div class="cta-card">
+          <img class="cta-bg" src="assets/quest-hero.png" alt="" aria-hidden="true" />
+          <div class="cta-glow" aria-hidden="true"></div>
+          <p class="eyebrow light"><i data-lucide="rocket"></i>Ready when your shift is</p>
+          <h2>Bring every roofing workflow into <span class="accent-text">one command center.</span></h2>
+          <p class="section-sub">Spin up your private workspace and put CRM, files, forms, and portals under one roof today.</p>
+          <div class="hero-actions">
+            <a class="primary-btn" href="#" data-quest-auth="register">
+              <span>Start workspace</span>
+              <i data-lucide="arrow-right"></i>
+            </a>
+            <a class="secondary-btn ghost-on-dark" href="#" data-quest-auth="request">
+              <i data-lucide="calendar-check"></i>
+              <span>Book a walkthrough</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-brand">
+        <span class="brand-mark small" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#0e0f12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 11.5 12 4l9 7.5" /><path d="M5 10v9h14v-9" /><path d="M10 19v-5h4v5" />
+          </svg>
+        </span>
+        <span>Quest HQ Command Center</span>
+      </div>
+      <p class="footer-note">Private operations cockpit · Built with Supabase-backed workflows</p>
+      <p class="footer-copy">© 2026 Quest HQ. Internal preview.</p>
+    </footer>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+  <script src="script.js"></script>
+  <!-- Bridge: hand auth actions up to the Quest HQ SPA that hosts this landing in an iframe -->
+  <script>
+    (function () {
+      var embedded = window.parent && window.parent !== window;
+      document.addEventListener('click', function (e) {
+        var el = e.target.closest('[data-quest-auth]');
+        if (!el) return;
+        e.preventDefault();
+        var mode = el.getAttribute('data-quest-auth') || 'signin';
+        if (embedded) {
+          window.parent.postMessage({ type: 'quest-landing', action: 'auth', mode: mode }, '*');
+        } else {
+          window.location.href = '/?auth=' + encodeURIComponent(mode);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

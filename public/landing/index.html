@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Quest HQ Command Center — an interactive 3D scroll experience for the whole roofing & drafting operation. CRM, job files, forms, client portals, tasks, estimates, and proposals in one controlled workspace." />
+  <title>Quest HQ — Command Center · 3D</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fixed 3D stage -->
+  <canvas id="webgl" aria-hidden="true"></canvas>
+  <div class="scene-vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Loader -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader-mark">
+      <span class="loader-ring"></span>
+      <b>Q</b>
+    </div>
+    <span class="loader-text">Booting command center<span class="dots"><i>.</i><i>.</i><i>.</i></span></span>
+    <span class="loader-bar"><i id="loaderBar"></i></span>
+  </div>
+
+  <!-- Scroll progress -->
+  <div class="scroll-rail" aria-hidden="true"><span id="scrollFill"></span></div>
+
+  <!-- ============ TOPBAR ============ -->
+  <header class="topbar" id="topbar">
+    <a class="brand" href="#top" aria-label="Quest HQ home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#0e0f12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 11.5 12 4l9 7.5" /><path d="M5 10v9h14v-9" /><path d="M10 19v-5h4v5" />
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">QUEST HQ</span>
+        <span class="brand-tag">COMMAND CENTER</span>
+      </span>
+    </a>
+
+    <nav class="topnav" aria-label="Primary">
+      <a href="#why-quest-hq">Why Quest</a>
+      <a href="#showcase">Live Plans</a>
+      <a href="#modules">Modules</a>
+      <a href="#cta">Access</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <a class="pill-btn" href="#cta" data-quest-auth="signin">
+        <span>Open workspace</span>
+        <i data-lucide="arrow-up-right"></i>
+      </a>
+      <button class="ghost-btn" type="button" data-quest-auth="signin">
+        <i data-lucide="lock-keyhole"></i>
+        <span>Business login</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============ SCROLLING OVERLAY ============ -->
+  <main id="top" class="overlay">
+
+    <!-- HERO -->
+    <section class="panel hero" id="hero" data-scene="0">
+      <div class="glass hero-copy">
+        <span class="eyebrow"><i data-lucide="shield-check"></i>Private operations cockpit</span>
+        <h1 class="hero-title">
+          The whole roofing operation,<br />
+          <span class="accent-text">in one command center.</span>
+        </h1>
+        <p class="lede">
+          Run Quest CRM, job files, forms, client portals, tasks, estimates, and
+          proposals from a single controlled workspace — built for daily production use.
+        </p>
+        <div class="actions">
+          <a class="primary-btn" href="#cta" data-quest-auth="register"><span>Start workspace</span><i data-lucide="arrow-right"></i></a>
+          <a class="secondary-btn" href="#why-quest-hq"><i data-lucide="mouse"></i><span>Scroll the tour</span></a>
+        </div>
+        <ul class="status-row">
+          <li><i data-lucide="check-circle-2"></i>Quest CRM ready</li>
+          <li><i data-lucide="check-circle-2"></i>Files &amp; forms wired</li>
+          <li><i data-lucide="check-circle-2"></i>Portals secured</li>
+        </ul>
+      </div>
+      <div class="scroll-cue" aria-hidden="true">
+        <span>Scroll</span>
+        <i data-lucide="chevrons-down"></i>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="panel stats-panel" data-scene="0.5">
+      <div class="glass stats-strip">
+        <div class="stat"><b class="stat-num" data-count="6">0</b><span>Wired modules</span></div>
+        <div class="stat"><b class="stat-num" data-count="99" data-suffix=".9%">0</b><span>Access uptime</span></div>
+        <div class="stat"><b class="stat-num" data-count="1" data-prefix="1 ">0</b><span>Controlled workspace</span></div>
+        <div class="stat"><b class="stat-num" data-count="24" data-suffix="/7">0</b><span>Production ready</span></div>
+      </div>
+    </section>
+
+    <!-- WHY QUEST HQ -->
+    <section class="panel align-right" id="why-quest-hq" data-scene="1">
+      <div class="glass section-block">
+        <p class="eyebrow"><i data-lucide="radar"></i>Why Quest HQ</p>
+        <h2>One controlled operating system — <span class="accent-text">not more disconnected tools.</span></h2>
+        <p class="section-sub">Built for roofing &amp; drafting teams that need operational speed without the tab-sprawl of a dozen half-connected apps.</p>
+        <div class="mini-grid">
+          <div class="mini-card"><span class="mini-icon"><i data-lucide="shield-check"></i></span><b>Private by default</b><p>Data scoped to the workspace with role controls and storage policies working quietly behind the scenes.</p></div>
+          <div class="mini-card"><span class="mini-icon"><i data-lucide="zap"></i></span><b>Launch-ready modules</b><p>Keep the first shift focused on modules that are actually wired and useful today.</p></div>
+          <div class="mini-card"><span class="mini-icon"><i data-lucide="radar"></i></span><b>Command center view</b><p>Monitor sales, jobs, forms, portals, and access from one polished operational hub.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHOWCASE / LIVE PLANS -->
+    <section class="panel" id="showcase" data-scene="2">
+      <div class="glass section-block">
+        <p class="eyebrow"><i data-lucide="scan-line"></i>Live plans &amp; files</p>
+        <h2>Real drawings, <span class="accent-text">reviewed in the portal.</span></h2>
+        <p class="section-sub">
+          That floating sheet is a real construction set — <b>APN&nbsp;300-06-027A</b>,
+          rendered live from PDF. Clients open plan links, view drawings, drop comments,
+          and approve — all inside a secure Quest HQ portal.
+        </p>
+        <ul class="check-list">
+          <li><i data-lucide="file-check-2"></i>Signed PDF viewing &amp; version history</li>
+          <li><i data-lucide="messages-square"></i>Pinned comments on the sheet</li>
+          <li><i data-lucide="folder-lock"></i>Storage upload &amp; job record attachments</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- MODULES -->
+    <section class="panel align-right" id="modules" data-scene="3">
+      <div class="glass section-block">
+        <p class="eyebrow"><i data-lucide="layers"></i>The stack</p>
+        <h2>Modules that are <span class="accent-text">live on day one.</span></h2>
+        <div class="module-grid">
+          <article class="module-card"><span class="module-icon"><i data-lucide="users-round"></i></span><b>Quest CRM</b><p>Contacts, quotes, jobs, and quick actions in one sales flow.</p></article>
+          <article class="module-card"><span class="module-icon"><i data-lucide="folder-lock"></i></span><b>Files</b><p>Storage upload, signed download, and job attachments.</p></article>
+          <article class="module-card"><span class="module-icon"><i data-lucide="clipboard-list"></i></span><b>Forms</b><p>Shared builder, response capture, internal job input.</p></article>
+          <article class="module-card"><span class="module-icon"><i data-lucide="layout-panel-left"></i></span><b>Client Portal</b><p>Plan links, PDF viewing, comments, and secure review.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="panel cta" id="cta" data-scene="4">
+      <div class="glass cta-card">
+        <p class="eyebrow light"><i data-lucide="rocket"></i>Ready when your shift is</p>
+        <h2>Bring every workflow into <span class="accent-text">one command center.</span></h2>
+        <p class="section-sub">Spin up your private workspace and put CRM, files, forms, and portals under one roof today.</p>
+        <div class="actions">
+          <a class="primary-btn" href="#" data-quest-auth="register"><span>Start workspace</span><i data-lucide="arrow-right"></i></a>
+          <a class="secondary-btn ghost-on-dark" href="#" data-quest-auth="request"><i data-lucide="calendar-check"></i><span>Book a walkthrough</span></a>
+        </div>
+        <footer class="mini-footer">
+          <span class="brand-mark small" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#0e0f12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5" /><path d="M5 10v9h14v-9" /><path d="M10 19v-5h4v5" /></svg>
+          </span>
+          <span>Quest HQ Command Center</span>
+          <em>© 2026 · Internal preview</em>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="app.js"></script>
+  <!-- Bridge: hand auth actions up to the Quest HQ SPA that hosts this landing in an iframe -->
+  <script>
+    (function () {
+      var embedded = window.parent && window.parent !== window;
+      document.addEventListener('click', function (e) {
+        var el = e.target.closest('[data-quest-auth]');
+        if (!el) return;
+        e.preventDefault();
+        var mode = el.getAttribute('data-quest-auth') || 'signin';
+        if (embedded) {
+          window.parent.postMessage({ type: 'quest-landing', action: 'auth', mode: mode }, '*');
+        } else {
+          // Standalone fallback: jump to the SPA landing with the auth modal open.
+          window.location.href = '/?auth=' + encodeURIComponent(mode);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

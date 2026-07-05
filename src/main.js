@@ -2234,8 +2234,26 @@ function init() {
   document.addEventListener('dragend', onPipeDragEnd);
   document.addEventListener('dragover', onPipeDragOver);
   document.addEventListener('drop', onPipeDrop);
+  window.addEventListener('message', onLandingMessage);
   initializeAuth();
   render();
+}
+
+// The 3D landing (public/landing/) runs in an iframe and posts auth intents up
+// here so its buttons drive the SPA's real Supabase auth modal / navigation.
+function onLandingMessage(event) {
+  if (event.origin !== window.location.origin) return;
+  const data = event.data;
+  if (!data || data.type !== 'quest-landing') return;
+  if (data.action === 'auth') {
+    const mode = normalizeAuthMode(data.mode || 'signin') || 'signin';
+    state.authMode = mode;
+    state.loginError = '';
+    state.authMessage = '';
+    navigate(`/?auth=${encodeURIComponent(mode)}`);
+  } else if (data.action === 'open-workspace') {
+    navigate(companyPath('jobs', {}, activeCompanyId()));
+  }
 }
 
 function getTheme() {
@@ -13338,7 +13356,85 @@ function renderLandingPage(forceAuthModal = false) {
   if (inviteToken && !['signin', 'register'].includes(state.authMode)) state.authMode = 'register';
   const showAuthModal = forceAuthModal || Boolean(inviteToken || authParam);
   const session = state.session;
-  app.innerHTML = `
+
+  // Three switchable landing variants, chosen via the floating 1/2/3 rail:
+  //   1 Default  — the original amber SPA-native template (renderDefaultLanding)
+  //   2 Current  — the live 3D scroll experience  (public/landing/, iframe)
+  //   3 Modern   — the newer modern design        (public/landing-modern/, iframe)
+  // Variants 2 & 3 are isolated static bundles in iframes (their generic class
+  // names would otherwise collide with the app CSS). The switch container is
+  // built once and reused across re-renders so iframes never reload; the auth
+  // modal renders into a shared host on top. Frame buttons postMessage up to the
+  // SPA (see onLandingMessage) to open the same Supabase auth modal.
+  const LANDING_VARIANTS = [
+    { id: '1', label: 'Default', hint: 'Original template' },
+    { id: '2', label: 'Interactive 3D', hint: 'Live Quest landing' },
+    { id: '3', label: 'Modern', hint: 'New modern design' },
+  ];
+  const variant = getLandingVariant();
+  if (!app.querySelector('.landing-switch')) {
+    const currentSrc = `${import.meta.env.BASE_URL}landing/index.html`;
+    const modernSrc = `${import.meta.env.BASE_URL}landing-modern/index.html`;
+    app.innerHTML = `
+      <div class="landing-switch">
+        <div class="landing-pane" data-variant="1">${renderDefaultLanding(session)}</div>
+        <div class="landing-pane" data-variant="2"><iframe class="landing3d-frame" title="Quest HQ — Current landing" data-src="${h(currentSrc)}" allow="fullscreen"></iframe></div>
+        <div class="landing-pane" data-variant="3"><iframe class="landing3d-frame" title="Quest HQ — Modern landing" data-src="${h(modernSrc)}" allow="fullscreen"></iframe></div>
+        <nav class="landing-switch-rail" aria-label="Choose landing design">
+          ${LANDING_VARIANTS.map((v) => `
+            <button type="button" class="landing-switch-btn" data-action="landing-variant" data-variant="${v.id}" aria-pressed="false" title="Option ${v.id} · ${h(v.label)} — ${h(v.hint)}">
+              <b>${v.id}</b><span>${h(v.label)}</span>
+            </button>
+          `).join('')}
+        </nav>
+        <div class="landing3d-modal-host"></div>
+      </div>`;
+  }
+  activateLandingVariant(variant);
+  const modalHost = app.querySelector('.landing3d-modal-host');
+  if (modalHost) {
+    modalHost.innerHTML = showAuthModal ? renderAuthModal(returnUrl, inviteToken, authEnabled) : '';
+  }
+}
+
+// State + DOM helpers for the landing variant switcher.
+const LANDING_VARIANT_KEY = 'quest-hq-landing-variant';
+function getLandingVariant() {
+  // A ?landing=1|2|3 query param wins (handy for direct preview links); otherwise
+  // fall back to the in-session choice, then the last persisted choice.
+  let urlPick = '';
+  try { urlPick = new URLSearchParams(location.search).get('landing') || ''; } catch (_) {}
+  if (['1', '2', '3'].includes(urlPick)) return urlPick;
+  const stored = state.landingVariant || localStorage.getItem(LANDING_VARIANT_KEY);
+  return ['1', '2', '3'].includes(stored) ? stored : '1';
+}
+function setLandingVariant(id) {
+  const next = ['1', '2', '3'].includes(id) ? id : '1';
+  state.landingVariant = next;
+  try { localStorage.setItem(LANDING_VARIANT_KEY, next); } catch (_) {}
+  activateLandingVariant(next);
+}
+function activateLandingVariant(id) {
+  const root = app.querySelector('.landing-switch');
+  if (!root) return;
+  root.querySelectorAll('.landing-pane').forEach((pane) => {
+    const active = pane.dataset.variant === id;
+    pane.classList.toggle('active', active);
+    // Lazy-mount each iframe the first time its pane is shown, then keep it
+    // loaded so switching back is instant and the scene state is preserved.
+    if (active) {
+      const frame = pane.querySelector('iframe[data-src]');
+      if (frame && !frame.getAttribute('src')) frame.setAttribute('src', frame.dataset.src);
+    }
+  });
+  root.querySelectorAll('.landing-switch-btn').forEach((btn) => {
+    btn.setAttribute('aria-pressed', btn.dataset.variant === id ? 'true' : 'false');
+  });
+}
+
+// Option 1 — the original amber SPA-native landing template.
+function renderDefaultLanding(session) {
+  return `
     <main class="landing-shell">
       <nav class="landing-nav">
         <a class="login-brand landing-brand" href="${appHref('/')}" data-router>
@@ -13517,7 +13613,6 @@ function renderLandingPage(forceAuthModal = false) {
         `).join('')}
         <blockquote>"Quest HQ keeps the team inside one clean operating system instead of a pile of disconnected tools."</blockquote>
       </section>
-      ${showAuthModal ? renderAuthModal(returnUrl, inviteToken, authEnabled) : ''}
     </main>
   `;
 }
@@ -15738,6 +15833,13 @@ function handleAction(event, node) {
   if (action === 'start-demo-mode') {
     event.preventDefault();
     startDemoMode(node.dataset.returnUrl || '');
+    return;
+  }
+  if (action === 'landing-variant') {
+    event.preventDefault();
+    // Swap the visible landing pane in place — no navigation, so iframes and the
+    // auth modal state are untouched and the crossfade stays smooth.
+    setLandingVariant(node.dataset.variant || '1');
     return;
   }
   if (action === 'open-auth-modal') {

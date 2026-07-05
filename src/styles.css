@@ -19921,3 +19921,111 @@ textarea.wb-input { min-height: 70px; resize: vertical; }
   border-radius: inherit;
   object-fit: cover;
 }
+
+/* Landing variant switcher — three panes crossfade behind a floating 1/2/3 rail.
+   Pane 1 is the SPA-native amber template; panes 2 & 3 are isolated static
+   bundles (public/landing/, public/landing-modern/) in full-viewport iframes so
+   their generic class names can't collide with the app CSS. The SPA auth modal
+   renders into .landing3d-modal-host and sits above via its own fixed overlay. */
+.landing-switch {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: #0e0f12;
+}
+.landing-pane {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  /* Delay the visibility flip so the outgoing pane can fade out first. */
+  transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+}
+.landing-pane.active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.45s ease, visibility 0s linear 0s;
+}
+.landing-pane[data-variant="1"] { background: var(--bg); }
+.landing3d-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+/* Floating rail: stacked so Option 3 sits on top and Option 1 at the bottom. */
+.landing-switch-rail {
+  position: fixed;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 40;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 12px;
+}
+.landing-switch-btn {
+  display: flex;
+  align-items: center;
+  /* Left-aligned so the number stays centered inside its own 52px circle zone;
+     the label sits after it and is clipped until the button expands on hover. */
+  justify-content: flex-start;
+  height: 52px;
+  width: 52px;
+  padding: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  overflow: hidden;
+  color: #f4f5f7;
+  background: rgba(20, 22, 27, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.7);
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s, border-color 0.2s, transform 0.2s;
+}
+.landing-switch-btn b {
+  flex: none;
+  width: 52px;
+  text-align: center;
+  font-family: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+.landing-switch-btn span {
+  flex: none;
+  white-space: nowrap;
+  padding-right: 18px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.landing-switch-btn:hover {
+  width: 184px;
+  transform: translateX(-4px);
+  border-color: rgba(237, 90, 28, 0.55);
+}
+.landing-switch-btn:hover span { opacity: 1; }
+.landing-switch-btn[aria-pressed="true"] {
+  color: #1a0d05;
+  background: linear-gradient(135deg, #ff7a3d, #ed5a1c);
+  border-color: transparent;
+  box-shadow: 0 12px 34px -10px rgba(237, 90, 28, 0.7);
+}
+@media (max-width: 640px) {
+  .landing-switch-rail { right: 12px; gap: 10px; }
+  .landing-switch-btn { height: 46px; width: 46px; }
+  .landing-switch-btn b { width: 46px; }
+  .landing-switch-btn:hover { width: 176px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-pane { transition: opacity 0.001s, visibility 0s; }
+  .landing-switch-btn { transition: none; }
+}
